@@ -18,6 +18,7 @@ function Food({ id, state }: { id: number; state: any }) {
     () => () => {
       root.traverse((m) => {
         if (m instanceof T.Mesh) {
+          if (m instanceof T.InstancedMesh) m.dispose();
           m.geometry.dispose();
           m.material.dispose();
         }
@@ -49,8 +50,10 @@ function Food({ id, state }: { id: number; state: any }) {
       7,
       dt,
     );
-    root.scale.setScalar(zoom * (1 - 0.24 * split + 0.06 * Math.min(p * 5, 1)));
-    root.position.y = (id === 1 ? -0.72 : -1.18) - 1.15 * split;
+    root.scale.setScalar(
+      zoom * (1 - 0.33 * split - 0.32 * up + 0.035 * Math.min(p * 5, 1)),
+    );
+    root.position.y = (id === 1 ? -0.72 : -1.18) - 0.81 * split + 0.1 * up;
     layers.forEach((g, i) => {
       g.position.y =
         split * [0, 0.68, 1.44, 2.23, 2.95, 3.7, 0][i] +

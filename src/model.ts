@@ -273,7 +273,10 @@ export function dish(id: number, ceramic: T.BufferGeometry) {
         }),
         id === 4 ? 0.052 : 0.036,
       );
-      if (id !== 4) m.scale.y = 0.981;
+      if (id !== 4) {
+        m.scale.y = 0.58;
+        m.position.y = 0.51;
+      }
     }
     g = layers[3];
     for (let i = 0; i < 7; i++) {
@@ -368,19 +371,26 @@ export function dish(id: number, ceramic: T.BufferGeometry) {
     g = layers[5];
     for (let i = 0; i < 10; i++)
       leaf(0.05, 1.57, -0.18, i * 0.67, 0.53 + rand() * 0.47);
+    const onions = new T.InstancedMesh(
+      new T.TorusGeometry(0.055, 0.022, 8, 20),
+      new T.MeshStandardMaterial(),
+      82,
+    );
+    const onion = new T.Object3D();
     for (let i = 0; i < 82; i++) {
-      let a = i * 2.4,
+      const a = i * 2.4,
         r = 0.35 + rand() * 1.32;
-      let m = ring(
-        i % 3 ? green : "#a7d250",
+      onion.position.set(
         Math.sin(a) * r,
         1.44 + (r < 1 ? 0.225 : 0) + rand() * 0.07,
         Math.cos(a) * r,
-        0.055,
-        0.022,
       );
-      m.rotation.x += rand();
+      onion.rotation.x = P / 2 + rand();
+      onion.updateMatrix();
+      onions.setMatrixAt(i, onion.matrix);
+      onions.setColorAt(i, new T.Color(i % 3 ? green : "#a7d250"));
     }
+    g.add(onions);
     if (id === 0) {
       g = layers[6];
       for (let j of [0, 1]) {
@@ -390,6 +400,12 @@ export function dish(id: number, ceramic: T.BufferGeometry) {
           new T.CylinderGeometry(0.063, 0.031, start.distanceTo(end), 20),
           "#743815",
         );
+        m.material.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <color_fragment>",
+            "#include <color_fragment>\ndiffuseColor.rgb *= 0.96 + 0.12*sin(145.*vViewPosition.x+sin(23.*vViewPosition.y));",
+          );
+        };
         m.position.lerpVectors(start, end, 0.5);
         m.quaternion.setFromUnitVectors(
           new V(0, 1, 0),

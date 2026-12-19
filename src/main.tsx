@@ -21,8 +21,10 @@ import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/lora/500-italic.css";
 import "./style.css";
 import { info as b, menu, faq } from "./data";
-const Viewer = lazy(() => import("./Viewer"));
-const Sign = lazy(() => import("./Viewer").then((m) => ({ default: m.Sign })));
+const Scene = lazy(() => import("./Viewer"));
+const Emblem = lazy(() =>
+  import("./Viewer").then((m) => ({ default: m.Sign })),
+);
 gsap.registerPlugin(ScrollTrigger);
 function Logo() {
   return (
@@ -519,3 +521,26 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </HashRouter>,
 );
+function Viewer(props: React.ComponentProps<typeof Scene>) {
+  return (
+    <Suspense
+      fallback={
+        <div className="viewer">
+          <img
+            alt=""
+            src={import.meta.env.BASE_URL + (props.id ?? 0) + ".webp"}
+          />
+        </div>
+      }
+    >
+      <Scene {...props} />
+    </Suspense>
+  );
+}
+function Sign(props: React.ComponentProps<typeof Emblem>) {
+  return (
+    <Suspense fallback={<div className={props.kind ? "badge" : "sign"} />}>
+      <Emblem {...props} />
+    </Suspense>
+  );
+}
